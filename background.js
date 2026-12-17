@@ -1,5 +1,6 @@
-// While a preview is open, strip frame-blocking headers for sub-frames in that tab only.
-const set_frame_rule = async (tab_id, enabled) => {
+// While a preview is open, strip frame-blocking headers in that tab only, for the previewed host only,
+// so the page cannot use the open preview to frame other sites without their protection.
+const set_frame_rule = async (tab_id, enabled, host) => {
     const rule = {
         id: tab_id,
         priority: 1,
@@ -10,7 +11,7 @@ const set_frame_rule = async (tab_id, enabled) => {
                 { header: 'content-security-policy', operation: 'remove' },
             ],
         },
-        condition: { tabIds: [tab_id], resourceTypes: ['sub_frame'] },
+        condition: { tabIds: [tab_id], resourceTypes: ['sub_frame'], requestDomains: [host] },
     };
     await chrome.declarativeNetRequest.updateSessionRules({
         removeRuleIds: [tab_id],
@@ -63,7 +64,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         return true;
     }
     if (tab_id === undefined || !['open', 'close'].includes(msg?.type)) return;
-    set_frame_rule(tab_id, msg.type === 'open')
+    const enabled = msg.type === 'open' && typeof msg.host === 'string' && msg.host !== '';
+    set_frame_rule(tab_id, enabled, msg.host)
         .then(() => reply({ ok: true }))
         .catch((error) => {
             console.error('link_peek: rule update failed', { tab_id, type: msg.type, error });

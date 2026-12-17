@@ -26,10 +26,9 @@ if (is_preview_frame) {
         is_popup = !!result?.is_popup;
     });
 
-    // Approximates the registrable domain (last two labels); fine for .com/.net, not for .co.uk.
-    const get_site = (host) => host.split('.').slice(-2).join('.');
-
+    // Only real user input counts: a page must not be able to open previews (and the header rule) itself.
     document.addEventListener('mouseover', (event) => {
+        if (!event.isTrusted) return;
         hovered_link = event.target.closest?.('a[href]') ?? null;
     }, true);
 
@@ -61,7 +60,7 @@ if (is_preview_frame) {
         frame.name = FRAME_NAME;
         document.documentElement.appendChild(overlay);
 
-        const result = await chrome.runtime.sendMessage({ type: 'open' });
+        const result = await chrome.runtime.sendMessage({ type: 'open', host: new URL(url).hostname });
         if (!result?.ok) console.warn('link_peek: header rule not set, some sites may refuse to load', { url });
         if (overlay) frame.src = url;
     };
@@ -79,12 +78,12 @@ if (is_preview_frame) {
             close_preview();
             return;
         }
-        if (!is_space(event) || is_typing(event) || !hovered_link?.isConnected) return;
+        if (!event.isTrusted || !is_space(event) || is_typing(event) || !hovered_link?.isConnected) return;
         const url = hovered_link.href;
         if (!/^https?:/.test(url)) return;
         event.preventDefault();
         event.stopPropagation();
-        if (get_site(new URL(url).hostname) === get_site(location.hostname)) {
+        if (new URL(url).hostname === location.hostname) {
             open_preview(url);
         } else {
             chrome.runtime.sendMessage({ type: 'popup', url });
