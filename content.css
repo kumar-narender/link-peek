@@ -1,0 +1,66 @@
+.link_peek_overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.link_peek_box {
+    display: flex;
+    flex-direction: column;
+    width: 85vw;
+    height: 85vh;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.link_peek_bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 14px;
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #333;
+    background: #f2f2f2;
+    border-bottom: 1px solid #ddd;
+}
+
+.link_peek_url {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.link_peek_open {
+    color: #0a66c2 !important;
+    text-decoration: none !important;
+}
+
+.link_peek_frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background: #fff;
+}
+
+.link_peek_overlay {
+    animation: link_peek_fade 0.15s ease-out;
+}
+
+.link_peek_box {
+    animation: link_peek_zoom 0.18s ease-out;
+}
+
+@keyframes link_peek_fade {
+    from { opacity: 0; }
+}
+
+@keyframes link_peek_zoom {
+    from { transform: scale(0.85); opacity: 0; }
+}

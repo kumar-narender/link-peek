@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Link Peek",
+  "version": "1.0.0",
+  "description": "Hover a link, press Space to preview it. Space again closes.",
+  "permissions": ["declarativeNetRequest", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ]
+}
